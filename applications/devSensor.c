@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <rtthread.h>
 #include <board.h>
 #include "devRS485.h"
 #include "devModbus.h"
@@ -34,7 +36,9 @@ typedef struct{
 
 // 传感器上下文结构体
 struct {
+    rt_thread_t sensorMonitor;       // 传感器监控线程句柄
     uint8_t bkNum;                   // 当前事件包编号
+    uint8_t devPort;                 // 设备端口号（未使用）
     bkSensorHandler_f bkSensorHandler; // 事件/搜索回调函数
     stSearch_t stSearch;             // 传感器搜索状态信息
     
@@ -49,9 +53,9 @@ struct {
     uint16_t sensorExistent;        // 存在传感器位图（bitmask）
     uint16_t sensorMask;            // 传感器屏蔽位图（bitmask）
     FlagStatus needSearch;          // 重新搜索标志位 (SET/RESET)
-}devSensorContext;
+} devSensorContext;
 
-static void rtThreadSensorMonitor(void *parameter);
+static  void rtThreadSensorMonitor(void *parameter);
 static void valueGiveWarningSet(void);
 static void sensorSearch(void);
 
@@ -63,16 +67,16 @@ void devSensorInit(bkSensorHandler_f bkSensorHandler){
     devSensorContext.valueGasGiveAlarm = 0x00;
     devSensorContext.valueSmokeEarlyWarning = 00;
     devSensorContext.valueSmokeGiveAlarm = 00;
-    devSensorContext.valueTempEarlyWarning = 115;
-    devSensorContext.valueTempGiveAlarm = 115;
+    devSensorContext.valueTempEarlyWarning = 125;
+    devSensorContext.valueTempGiveAlarm = 125;
     
     devModbusInit();// 初始化Modbus协议栈
     devSensorContext.bkSensorHandler = bkSensorHandler;// 设置事件回调函数
-    rt_thread_t sensorMonitor = rt_thread_create("sensorMonitor", rtThreadSensorMonitor, NULL, 2048, 5, 5);
-    if(sensorMonitor == RT_NULL){
+    devSensorContext.sensorMonitor  = rt_thread_create("sensorMonitor", rtThreadSensorMonitor, NULL, 2048, 5, 5);
+    if(devSensorContext.sensorMonitor == RT_NULL){
         rt_kprintf("rt_thread_create failed devSensorContext.sensorMonitor...\n");
     }else{
-        rt_thread_startup(sensorMonitor);
+        rt_thread_startup(devSensorContext.sensorMonitor);
     }
 }
 
@@ -123,7 +127,7 @@ static  void rtThreadSensorMonitor(void *parameter){
             sensorSearch(); // 搜索传感器
             valueGiveWarningSet(); // 设置警告阈值
             devSensorContext.needSearch = RESET; // 清除搜索标志
-            rt_sprintf((char *)pBuf, "bokang sensor search over, sensor:%u,module:%u\r\n", 
+            sprintf((char *)pBuf, "bokang sensor search over, sensor:%u,module:%u\r\n", 
                     devSensorContext.stSearch.loop1SensorSum, devSensorContext.stSearch.loop1ModuleSum);
             devControllerLog((char *)pBuf); // 记录日志
             rt_kprintf("%s", (char *)pBuf); // 打印日志
@@ -157,11 +161,11 @@ static  void rtThreadSensorMonitor(void *parameter){
                     //read module 0x01
                     sensorDebug(pBuf,retLen);
                 }
+            }else if(MRTU_OK == stStatusRead(devModbus(0),0x01,0x01,0x10,idx+1,pBuf,&retLen)){	
+                //read sensor smoke-temperature 0x01~0x0C
+                sensorDebug(pBuf,retLen);
             }else{
-                if(MRTU_OK == stStatusRead(devModbus(0),0x01,0x01,0x10,idx+1,pBuf,&retLen)){	
-                    //read sensor smoke-temperature 0x01~0x0C
-                    sensorDebug(pBuf,retLen);
-                }
+                //rt_kprintf("modbusRcv timeout\r\n");
             }
             rt_thread_mdelay(1000);
             
@@ -235,7 +239,7 @@ static void valueGiveWarningSet(void){
         uint8_t idx = 0;
         const uint8_t readRegSize = 4;
         const uint8_t sensorRegSize = 16;
-
+        
         sensorDebug(buf,retLen);
         // 读取并更新传感器阈值
         do{

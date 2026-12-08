@@ -1,8 +1,15 @@
 
+
+#include <string.h>
+#include <stdbool.h>
+#include <math.h>
+#include <rtthread.h>
+#include <rtdevice.h>
 #include <board.h>
 #include "devETH.h"
 #include "devTRDP.h"
 
+//#define REMOTE_COMID        2260    //send data COMID
 #define PROTOCOL_VERSION    0X0100  //protocl version 1.0
 #define FCS_SEED 0xFFFFFFFFu        //pd_header fcs seed
 const uint16_t sendComID[4][2]  = {{10013,10013},{10013,10013},{10013,10013},{10013,10013}};//{A-A,A-B},{B-A,B-B},{C-A,C-B},{D-A,D-B}
@@ -13,6 +20,7 @@ struct{
     uint32_t rcvComid[2];
     uint32_t sequenceCounter;
     trdpDecodeHandler_f trdpDecodeHandler;
+    uint8_t carriageNum;
 }trdpContext;
 
 static uint32_t trdpCRC32 (const void* data, uint32_t dataLen, uint32_t fcs);
@@ -24,21 +32,23 @@ static void devTrdpDecode(void* data,uint16_t dataLen,uint8_t chn);
 uint16_t u16EndianSwitch(uint16_t data);
 uint32_t u32EndianSwitch(uint32_t data);
 
-void devTrdpInit(trdpDecodeHandler_f trdpDecodeHandler){
+void devTrdpInit(trdpDecodeHandler_f trdpDecodeHandler,uint8_t carriageNum){
     rt_memset(&trdpContext,0,sizeof(trdpContext));
 
-    trdpContext.sendComid[0] = sendComID[0][0];
-    trdpContext.rcvComid[0] = rcvComID[0][0];
-    trdpContext.sendComid[1] = sendComID[0][1];
-    trdpContext.rcvComid[1] = rcvComID[0][1];
+    trdpContext.sendComid[0] = sendComID[carriageNum][0];
+    trdpContext.rcvComid[0] = rcvComID[carriageNum][0];
+    trdpContext.sendComid[1] = sendComID[carriageNum][1];
+    trdpContext.rcvComid[1] = rcvComID[carriageNum][1];
 
+    trdpContext.carriageNum = carriageNum;
     trdpContext.trdpDecodeHandler = trdpDecodeHandler;
-    devETHInit(devTrdpDecode,devTrdpDecode);
+    devETHInit(devTrdpDecode,devTrdpDecode,trdpContext.carriageNum);
 }
 
 static void devTrdpDecode(void* data,uint16_t dataLen,uint8_t chn){
     if(0x00==devTrdpCheck(data,dataLen,chn) && NULL!=trdpContext.trdpDecodeHandler){
         static uint8_t chnSelCount = 3;
+        //trdpHeader_t* pTrdpHeader = (trdpHeader_t*)data;
         uint8_t headLen = sizeof(trdpHeader_t);
         uint8_t* pData = headLen+(uint8_t *)data;
         uint16_t len = dataLen-headLen;
@@ -58,9 +68,15 @@ static void devTrdpDecode(void* data,uint16_t dataLen,uint8_t chn){
 
 int8_t devTrdpCheck(void* code,uint16_t codeLen,uint8_t chn){
     trdpHeader_t* pTrdpHeader = (trdpHeader_t*)code;
+    //uint8_t* pData = 40 + (uint8_t *)code;
+    //uint32_t dataLen = pTrdpHeader->datasetLength;
     int8_t ret = -1;
+    //const uint8_t crcLen = 0x02;
     
 #if 1 //enable check
+    //pTrdpHeader->datasetLength = u32EndianSwitch(pTrdpHeader->datasetLength);
+    //pTrdpHeader->comId = u32EndianSwitch(pTrdpHeader->comId);
+    //pTrdpHeader->frameCheckSum = u32EndianSwitch(pTrdpHeader->frameCheckSum);
     
     if((40+u32EndianSwitch(pTrdpHeader->datasetLength)) > codeLen){
         goto exit;
@@ -73,6 +89,20 @@ int8_t devTrdpCheck(void* code,uint16_t codeLen,uint8_t chn){
         goto exit;
     }
     
+//    if(0x04 == crcLen){
+//         uint32_t* pCrc32 = (uint32_t *) (pData+dataLen-4);
+//         
+//         if(*pCrc32 != trdpCRC32(pData,dataLen-4,FCS_SEED)){
+//            goto exit;
+//        }
+//    }else{
+//        uint16_t* pCrc16 = (uint16_t *) (pData+dataLen-2);
+//        
+//        if(*pCrc16 != trdpCRC16(pData,dataLen-2,FCS_SEED&0x00FFFF)){
+//            goto exit;
+//        }
+//    }
+    
 #endif
     
     ret = 0x00;
@@ -81,7 +111,7 @@ exit:
 }
 
 
-int8_t devTrdpSend(uint8_t chn,void* data,uint16_t dataLen){
+int8_t devTrdpSend(uint8_t carriageNum,uint8_t chn,void* data,uint16_t dataLen){
     uint8_t* pCode = NULL;
     uint16_t codeLen = 0;
     int8_t ret = -1;
@@ -361,3 +391,7 @@ uint16_t crc16Encode(uint16_t wCRCin,uint16_t wCPoly,uint16_t wResultXOR,uint8_t
 	
     return (wCRCin^wResultXOR);
 }
+
+
+
+

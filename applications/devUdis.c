@@ -1,10 +1,10 @@
 
+#include <rtthread.h>
 #include <rtdevice.h>
 #include <dfs.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #include "devUdis.h"
+//#define TEST_FN     "/test_usbh.c"
 static char test_data[120], buffer[120];
 
 void readwrite(const char* filename){
@@ -13,8 +13,15 @@ void readwrite(const char* filename){
     char fileName[32];
     static rt_uint32_t idx = 0;
     
-    rt_memset(fileName,0x00,sizeof(fileName));
-    rt_sprintf(fileName,"/%08u.txt",idx++);
+    {
+        //time_t now;
+        /* 获取时间 */
+        //now = time(RT_NULL);
+        //rt_kprintf("%s\n", ctime(&now));
+        rt_memset(fileName,0x00,sizeof(fileName));
+        rt_sprintf(fileName,"/%08u.txt",idx++);
+    }
+    
     fd = open(fileName, O_WRONLY | O_CREAT | O_APPEND, 0);
     if (fd < 0)
     {
@@ -66,7 +73,9 @@ void readwrite(const char* filename){
     
     close(fd);
 }
+
 MSH_CMD_EXPORT(readwrite, usb host read write test);
+
 
 struct{
     int fd;
@@ -77,7 +86,7 @@ rt_base_t fileOpen(char* fileName){
     rt_base_t ret = -1;
     
     if(NULL != fileName){
-        fileContext.fd = open(fileName, O_WRONLY | O_CREAT | O_TRUNC, 0);
+        fileContext.fd = open(fileName, O_WRONLY | O_CREAT | O_APPEND, 0);
         if (fileContext.fd < 0){
             rt_kprintf("open file for write failed\n");
             ret = -1;
@@ -112,3 +121,14 @@ void fileClose(void){
         close(fileContext.fd);
     }
 }
+//rt_base_t fileRead(void* buf,rt_uint16_t len){
+//    
+//    length = read(fd, buffer, sizeof(buffer));
+//    if (length != sizeof(buffer))
+//    {
+//        rt_kprintf("check: read file failed\n");
+//        close(fd);
+//        return;
+//    }
+//    
+//}

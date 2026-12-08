@@ -52,7 +52,7 @@
           <OutputName>rt-thread</OutputName>
           <CreateExecutable>1</CreateExecutable>
           <CreateLib>0</CreateLib>
-          <CreateHexFile>1</CreateHexFile>
+          <CreateHexFile>0</CreateHexFile>
           <DebugInformation>1</DebugInformation>
           <BrowseInformation>1</BrowseInformation>
           <ListingPath>.\build\keil\List\</ListingPath>
@@ -138,7 +138,7 @@
           </Flash1>
           <bUseTDR>1</bUseTDR>
           <Flash2>BIN\UL2CM3.DLL</Flash2>
-          <Flash3>"" ()</Flash3>
+          <Flash3></Flash3>
           <Flash4></Flash4>
           <pFcarmOut></pFcarmOut>
           <pFcarmGrp></pFcarmGrp>
@@ -390,6 +390,16 @@
               <FilePath>applications\devContext.c</FilePath>
             </File>
             <File>
+              <FileName>devDriAdc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>applications\devDriAdc.c</FilePath>
+            </File>
+            <File>
+              <FileName>devDriCan.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>applications\devDriCan.c</FilePath>
+            </File>
+            <File>
               <FileName>devDriDin.c</FileName>
               <FileType>1</FileType>
               <FilePath>applications\devDriDin.c</FilePath>
@@ -415,6 +425,11 @@
               <FilePath>applications\devFEController.c</FilePath>
             </File>
             <File>
+              <FileName>devID.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>applications\devID.c</FilePath>
+            </File>
+            <File>
               <FileName>devLogFlash.c</FileName>
               <FileType>1</FileType>
               <FilePath>applications\devLogFlash.c</FilePath>
@@ -433,6 +448,11 @@
               <FileName>devRTC.c</FileName>
               <FileType>1</FileType>
               <FilePath>applications\devRTC.c</FilePath>
+            </File>
+            <File>
+              <FileName>devRyanW5500.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>applications\devRyanW5500.c</FilePath>
             </File>
             <File>
               <FileName>devSensor.c</FileName>
@@ -569,6 +589,16 @@
           </GroupOption>
           <Files>
             <File>
+              <FileName>can.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>rt-thread\components\drivers\can\can.c</FilePath>
+            </File>
+            <File>
+              <FileName>hwcrypto.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>rt-thread\components\drivers\hwcrypto\hwcrypto.c</FilePath>
+            </File>
+            <File>
               <FileName>pin.c</FileName>
               <FileType>1</FileType>
               <FilePath>rt-thread\components\drivers\misc\pin.c</FilePath>
@@ -704,6 +734,11 @@
               <FilePath>libraries\HAL_Drivers\drv_eth.c</FilePath>
             </File>
             <File>
+              <FileName>drv_can.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>libraries\HAL_Drivers\drv_can.c</FilePath>
+            </File>
+            <File>
               <FileName>drv_rtc.c</FileName>
               <FileType>1</FileType>
               <FilePath>libraries\HAL_Drivers\drv_rtc.c</FilePath>
@@ -712,6 +747,11 @@
               <FileName>drv_flash_f4.c</FileName>
               <FileType>1</FileType>
               <FilePath>libraries\HAL_Drivers\drv_flash\drv_flash_f4.c</FilePath>
+            </File>
+            <File>
+              <FileName>drv_crypto.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>libraries\HAL_Drivers\drv_crypto.c</FilePath>
             </File>
             <File>
               <FileName>drv_wdt.c</FileName>
@@ -1014,6 +1054,21 @@
               <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_hal_cortex.c</FilePath>
             </File>
             <File>
+              <FileName>stm32f4xx_hal_crc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_hal_crc.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32f4xx_hal_cryp.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_hal_cryp.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32f4xx_hal_cryp_ex.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_hal_cryp_ex.c</FilePath>
+            </File>
+            <File>
               <FileName>stm32f4xx_hal_dma.c</FileName>
               <FileType>1</FileType>
               <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_hal_dma.c</FilePath>
@@ -1042,6 +1097,11 @@
               <FileName>stm32f4xx_hal_rcc_ex.c</FileName>
               <FileType>1</FileType>
               <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_hal_rcc_ex.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32f4xx_hal_rng.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_hal_rng.c</FilePath>
             </File>
             <File>
               <FileName>stm32f4xx_hal_gpio.c</FileName>
@@ -1092,6 +1152,11 @@
               <FileName>stm32f4xx_ll_usb.c</FileName>
               <FileType>1</FileType>
               <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_ll_usb.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32f4xx_hal_can.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>libraries\STM32F4xx_HAL\STM32F4xx_HAL_Driver\Src\stm32f4xx_hal_can.c</FilePath>
             </File>
             <File>
               <FileName>stm32f4xx_hal_eth.c</FileName>
@@ -1492,6 +1557,16 @@
               <FileName>console_be.c</FileName>
               <FileType>1</FileType>
               <FilePath>rt-thread\components\utilities\ulog\backend\console_be.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>NetUtils</GroupName>
+          <Files>
+            <File>
+              <FileName>telnet.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\packages\netutils-v1.3.3\telnet\telnet.c</FilePath>
             </File>
           </Files>
         </Group>

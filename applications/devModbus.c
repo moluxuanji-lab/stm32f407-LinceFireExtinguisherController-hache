@@ -1,4 +1,5 @@
 
+#include <rtthread.h>
 #include <rtdevice.h>
 #include <board.h>
 #include "devWk2168.h"
@@ -224,3 +225,9 @@ static uint16_t devWk2168Read(uint8_t chipx,uint8_t chx,uint8_t** buff,uint16_t 
     
     return len;
 }
+
+
+
+
+
+

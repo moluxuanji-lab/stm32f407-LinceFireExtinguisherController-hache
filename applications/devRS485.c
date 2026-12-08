@@ -1,4 +1,5 @@
 
+#include <rtthread.h>
 #include <rtdevice.h>
 #include <board.h>
 #include "devWk2168.h"

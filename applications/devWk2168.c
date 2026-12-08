@@ -1,3 +1,4 @@
+#include <rtthread.h>
 #include <rtdevice.h>
 #include "drv_spi.h"
 #include "spi_wk2168.h"
@@ -50,6 +51,7 @@ static rt_thread_t devMonitor;
 
 static void rtThreadDevMonitor(void *parameter);
 static void wk2168Reset(void);
+static void wk2168ResetChip(uint8_t chipx);
 static void wk2168IOInit(void);
 static void wk2168IntIsp_0(void* para);
 static void wk2168IntIsp_1(void* para);
@@ -62,6 +64,8 @@ void devWk2168Init(devWk2168Handler_t devWk2168Handler){
     
     wk2168IOInit();
     wk2168Reset();
+//    rt_pin_write(userGpioList[ioWKRst0].pin,PIN_HIGH);
+//    rt_pin_write(userGpioList[ioWKRst1].pin,PIN_HIGH);
     
     for(idx=0; idx<2; idx++){
         rt_hw_spi_device_attach(devWk2168Context[idx].spiName,devWk2168Context[idx].spiNum, devWk2168Context[idx].CSPort, devWk2168Context[idx].CSPin);
@@ -175,6 +179,21 @@ static void wk2168IOInit(void){
         rt_pin_mode(userGpioList[idx].pin, userGpioList[idx].mode);
         rt_pin_write(userGpioList[idx].pin, userGpioList[idx].status);
     }
+    
+//    /* 绑定中断，下降沿模式，回调函数名为 wk2168IntIsp_0 */ /* 使能中断 */
+//    rt_pin_attach_irq(userGpioList[ioWKIrq0].pin, PIN_IRQ_MODE_FALLING, wk2168IntIsp_0, RT_NULL);
+//    rt_pin_irq_enable(userGpioList[ioWKIrq0].pin, PIN_IRQ_ENABLE);
+//    /* 绑定中断，下降沿模式，回调函数名为 wk2168IntIsp_1 */ /* 使能中断 */
+//    rt_pin_attach_irq(userGpioList[ioWKIrq1].pin, PIN_IRQ_MODE_FALLING, wk2168IntIsp_1, RT_NULL);
+//    rt_pin_irq_enable(userGpioList[ioWKIrq1].pin, PIN_IRQ_ENABLE);
+}
+
+static  void wk2168ResetChip(uint8_t chipx){
+    if(0x02 > chipx){
+        rt_pin_write(userGpioList[ioWKRst0 + chipx].pin,PIN_LOW);
+        rt_thread_mdelay(50);
+        rt_pin_write(userGpioList[ioWKRst0 + chipx].pin,PIN_HIGH);
+    }
 }
 
 static  void wk2168Reset(void){
@@ -202,6 +221,7 @@ uint16_t wk2168Read(uint8_t chipx,uint8_t portx,void* rcvBuff,uint16_t len){
         devWk2168Context[chipx].wk2168Handler.port = portx;
         readLen = wk2168BuffRead(devWk2168Context[chipx].wk2168Handler,rcvBuff,len);
         if(0x00<readLen && NULL!=devWk2168Context[chipx].wk2168Decode){
+            //devWk2168Context[0].wk2168Decode(0,0,rcvBuff,readLen);
             rt_kprintf("[wkrcv:%u]%s\r\n",readLen,(char *)rcvBuff);
             retLen = readLen;
         }

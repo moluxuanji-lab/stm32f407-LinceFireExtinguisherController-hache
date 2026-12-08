@@ -1,4 +1,5 @@
 
+#include <rtthread.h>
 #include <rtdevice.h>
 #include <board.h>
 #include <dfs.h>
@@ -159,6 +160,9 @@ rt_int8_t logListAdd(void* buf, rt_uint16_t len){
     rt_int8_t ret = -1;
     listData_t listDataTmp;
     
+//    if(0x00 == listRemainder()){
+//        logListDelete();
+//    }
     if(LIST_LOG_BUF_SIZE < len){
         len = LIST_LOG_BUF_SIZE;
     }
@@ -211,3 +215,6 @@ rt_int8_t logListRead(rt_uint16_t posi, void* buf, rt_uint16_t len){
     
     return ret;
 }
+
+
+

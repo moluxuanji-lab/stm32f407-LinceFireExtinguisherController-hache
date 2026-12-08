@@ -1,4 +1,6 @@
 
+#include <rtthread.h>
+#include <rtdevice.h>
 #include <board.h>
 #include "devDriLed.h"
 
@@ -19,6 +21,7 @@ static const gpioConf_t userGpioList[ledMax] = {
 };
 
 static struct{
+    rt_timer_t timerLed;
     rt_uint32_t onTime;
     rt_uint32_t offTime;
     rt_uint32_t count;
@@ -95,11 +98,11 @@ void devLedInit(void){
     }
     
      /* 创建定时器  周期定时器 */
-    rt_timer_t timerLed = rt_timer_create("timerLED", timerLedIsp,
+    devLedContext[idx].timerLed = rt_timer_create("timerLED", timerLedIsp,
                              RT_NULL, 10,
                              RT_TIMER_FLAG_PERIODIC);
     /* 启动定时器  */
-    if (timerLed != RT_NULL){
-        rt_timer_start(timerLed);
+    if (devLedContext[idx].timerLed != RT_NULL){
+        rt_timer_start(devLedContext[idx].timerLed);
     }
 }

@@ -29,8 +29,8 @@ typedef enum{
 
 typedef void (* trdpDecodeHandler_f)(void*,uint16_t);
 
-void devTrdpInit(trdpDecodeHandler_f trdpDecodeHandler);
-int8_t devTrdpSend(uint8_t,void* data,uint16_t dataLen);
+void devTrdpInit(trdpDecodeHandler_f trdpDecodeHandler,uint8_t carriageNum);
+int8_t devTrdpSend(uint8_t,uint8_t,void* data,uint16_t dataLen);
 int8_t devTrdpCheck(void* data,uint16_t dataLen,uint8_t chn);
 
 #endif

@@ -1,6 +1,12 @@
 
+#include <string.h>
+#include <stdio.h>
+#include <rtthread.h>
+#include <rtdevice.h>
 #include <board.h>
+
 #include "devContext.h"
+#include "devID.h"
 
 devContext_t devContext;
 
@@ -10,8 +16,9 @@ static void devCode(char* UDID){
     udid[0] = HAL_GetUIDw0();
     udid[1] = HAL_GetUIDw1();
     udid[2] = HAL_GetUIDw2();
-    
-    rt_sprintf(UDID,"%08X%08X%08X",udid[0],udid[1],udid[2]);
+
+    //rt_strncpy(UDID,devIDEncode(udid,12),15);
+    sprintf(UDID,"%08X%08X%08X",udid[0],udid[1],udid[2]);
 }
 
 static void sysClock(void){
@@ -31,6 +38,18 @@ void devContextInit(void){
     rt_kprintf("sysClock = %uHz,HCLK = %uHz,PCLK1 = %uHz,PCLK2 = %uHz\r\n",devContext.sysClock,devContext.HCLK,devContext.PCLK1,devContext.PCLK2);
 }
 
+//devContext_t devContextGet(void){
+//    return devContext;
+//}
+
 devContext_t* devContextGet(void){
     return &devContext;
 }
+
+
+
+
+
+
+
+

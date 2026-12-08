@@ -1,8 +1,6 @@
 #ifndef __DEV_SENSOR_H
 #define __DEV_SENSOR_H
 
-#include <rtdef.h>
-
 typedef struct{
     uint8_t giveAlarm:1;
     uint8_t earlyWarning:1;
@@ -38,6 +36,7 @@ typedef struct{
     uint8_t loop2ModuleSum;//L2M
     uint8_t end;
 }stSearch_t;
+
 
 typedef void (* bkSensorHandler_f)(void*);
 void devSensorInit(bkSensorHandler_f);

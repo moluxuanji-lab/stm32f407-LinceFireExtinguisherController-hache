@@ -100,6 +100,124 @@ void HAL_MspInit(void)
 }
 
 /**
+* @brief DAC MSP Initialization
+* This function configures the hardware resources used in this example
+* @param hdac: DAC handle pointer
+* @retval None
+*/
+void HAL_DAC_MspInit(DAC_HandleTypeDef* hdac)
+{
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    if(hdac->Instance==DAC)
+    {
+        /* USER CODE BEGIN DAC_MspInit 0 */
+        
+        /* USER CODE END DAC_MspInit 0 */
+        /* Peripheral clock enable */
+        __HAL_RCC_DAC_CLK_ENABLE();
+        
+        __HAL_RCC_GPIOA_CLK_ENABLE();
+        /**DAC GPIO Configuration
+        PA4     ------> DAC_OUT1
+        PA5     ------> DAC_OUT2
+        */
+        GPIO_InitStruct.Pin = GPIO_PIN_4|GPIO_PIN_5;
+        GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+        GPIO_InitStruct.Pull = GPIO_NOPULL;
+        HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+        
+        /* USER CODE BEGIN DAC_MspInit 1 */
+        
+        /* USER CODE END DAC_MspInit 1 */
+    }
+}
+
+/**
+* @brief DAC MSP De-Initialization
+* This function freeze the hardware resources used in this example
+* @param hdac: DAC handle pointer
+* @retval None
+*/
+void HAL_DAC_MspDeInit(DAC_HandleTypeDef* hdac)
+{
+    if(hdac->Instance==DAC)
+    {
+        /* USER CODE BEGIN DAC_MspDeInit 0 */
+        
+        /* USER CODE END DAC_MspDeInit 0 */
+        /* Peripheral clock disable */
+        __HAL_RCC_DAC_CLK_DISABLE();
+        
+        /**DAC GPIO Configuration
+        PA4     ------> DAC_OUT1
+        PA5     ------> DAC_OUT2
+        */
+        HAL_GPIO_DeInit(GPIOA, GPIO_PIN_4|GPIO_PIN_5);
+        
+        /* USER CODE BEGIN DAC_MspDeInit 1 */
+        
+        /* USER CODE END DAC_MspDeInit 1 */
+    }
+}
+
+/**
+* @brief ETH MSP Initialization
+* This function configures the hardware resources used in this example
+* @param heth: ETH handle pointer
+* @retval None
+*/
+//void HAL_ETH_MspInit(ETH_HandleTypeDef* heth)
+//{
+//    GPIO_InitTypeDef GPIO_InitStruct = {0};
+//    if(heth->Instance==ETH)
+//    {
+//        /* USER CODE BEGIN ETH_MspInit 0 */
+//        
+//        /* USER CODE END ETH_MspInit 0 */
+//        /* Peripheral clock enable */
+//        __HAL_RCC_ETH_CLK_ENABLE();
+//        
+//        __HAL_RCC_GPIOC_CLK_ENABLE();
+//        __HAL_RCC_GPIOA_CLK_ENABLE();
+//        __HAL_RCC_GPIOG_CLK_ENABLE();
+//        /**ETH GPIO Configuration
+//        PC1     ------> ETH_MDC
+//        PA1     ------> ETH_REF_CLK
+//        PA2     ------> ETH_MDIO
+//        PA7     ------> ETH_CRS_DV
+//        PC4     ------> ETH_RXD0
+//        PC5     ------> ETH_RXD1
+//        PG11     ------> ETH_TX_EN
+//        PG13     ------> ETH_TXD0
+//        PG14     ------> ETH_TXD1
+//        */
+//        GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_4|GPIO_PIN_5;
+//        GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+//        GPIO_InitStruct.Pull = GPIO_NOPULL;
+//        GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+//        GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+//        HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+//        
+//        GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_7;
+//        GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+//        GPIO_InitStruct.Pull = GPIO_NOPULL;
+//        GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+//        GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+//        HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+//        
+//        GPIO_InitStruct.Pin = GPIO_PIN_11|GPIO_PIN_13|GPIO_PIN_14;
+//        GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+//        GPIO_InitStruct.Pull = GPIO_NOPULL;
+//        GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+//        GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+//        HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
+//        
+//        /* USER CODE BEGIN ETH_MspInit 1 */
+//        
+//        /* USER CODE END ETH_MspInit 1 */
+//    }
+//}
+/**
 * @brief ETH MSP Initialization
 * This function configures the hardware resources used in this example
 * @param heth: ETH handle pointer
@@ -813,6 +931,77 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* huart)
     
 }
 
+///**
+//* @brief PCD MSP Initialization
+//* This function configures the hardware resources used in this example
+//* @param hpcd: PCD handle pointer
+//* @retval None
+//*/
+//void HAL_PCD_MspInit(PCD_HandleTypeDef* hpcd)
+//{
+//  GPIO_InitTypeDef GPIO_InitStruct = {0};
+//  if(hpcd->Instance==USB_OTG_FS)
+//  {
+//  /* USER CODE BEGIN USB_OTG_FS_MspInit 0 */
+//
+//  /* USER CODE END USB_OTG_FS_MspInit 0 */
+//
+//    __HAL_RCC_GPIOA_CLK_ENABLE();
+//    /**USB_OTG_FS GPIO Configuration
+//    PA11     ------> USB_OTG_FS_DM
+//    PA12     ------> USB_OTG_FS_DP
+//    */
+//    GPIO_InitStruct.Pin = GPIO_PIN_11|GPIO_PIN_12;
+//    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+//    GPIO_InitStruct.Pull = GPIO_NOPULL;
+//    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+//    GPIO_InitStruct.Alternate = GPIO_AF10_OTG_FS;
+//    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+//
+//    /* Peripheral clock enable */
+//    __HAL_RCC_USB_OTG_FS_CLK_ENABLE();
+//    /* USB_OTG_FS interrupt Init */
+//    HAL_NVIC_SetPriority(OTG_FS_IRQn, 0, 0);
+//    HAL_NVIC_EnableIRQ(OTG_FS_IRQn);
+//  /* USER CODE BEGIN USB_OTG_FS_MspInit 1 */
+//
+//  /* USER CODE END USB_OTG_FS_MspInit 1 */
+//  }
+//
+//}
+//
+///**
+//* @brief PCD MSP De-Initialization
+//* This function freeze the hardware resources used in this example
+//* @param hpcd: PCD handle pointer
+//* @retval None
+//*/
+//void HAL_PCD_MspDeInit(PCD_HandleTypeDef* hpcd)
+//{
+//  if(hpcd->Instance==USB_OTG_FS)
+//  {
+//  /* USER CODE BEGIN USB_OTG_FS_MspDeInit 0 */
+//
+//  /* USER CODE END USB_OTG_FS_MspDeInit 0 */
+//    /* Peripheral clock disable */
+//    __HAL_RCC_USB_OTG_FS_CLK_DISABLE();
+//
+//    /**USB_OTG_FS GPIO Configuration
+//    PA11     ------> USB_OTG_FS_DM
+//    PA12     ------> USB_OTG_FS_DP
+//    */
+//    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_11|GPIO_PIN_12);
+//
+//    /* USB_OTG_FS interrupt DeInit */
+//    HAL_NVIC_DisableIRQ(OTG_FS_IRQn);
+//  /* USER CODE BEGIN USB_OTG_FS_MspDeInit 1 */
+//
+//  /* USER CODE END USB_OTG_FS_MspDeInit 1 */
+//  }
+//
+//}
+
+
 /**
 * @brief HCD MSP Initialization
 * This function configures the hardware resources used in this example
@@ -1072,6 +1261,47 @@ void HAL_SRAM_MspDeInit(SRAM_HandleTypeDef* hsram){
     /* USER CODE BEGIN SRAM_MspDeInit 1 */
     
     /* USER CODE END SRAM_MspDeInit 1 */
+}
+
+void HAL_ADC_MspInit(ADC_HandleTypeDef* hadc){
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    
+    if(ADC1 == hadc->Instance){
+        /* ADC1 Periph clock enable */
+        __HAL_RCC_ADC1_CLK_ENABLE();
+        
+        /* ADC1 Channel8 GPIO pin configuration */
+        __HAL_RCC_GPIOA_CLK_ENABLE();
+        GPIO_InitStruct.Pin = GPIO_PIN_15;
+        GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+        GPIO_InitStruct.Pull = GPIO_NOPULL;
+        //HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+        
+        /* ADC1 Channel8 GPIO pin configuration */
+        __HAL_RCC_GPIOD_CLK_ENABLE();
+        GPIO_InitStruct.Pin = GPIO_PIN_14;
+        GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+        GPIO_InitStruct.Pull = GPIO_NOPULL;
+        //HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+    }
+}
+
+/**
+* @brief ADC MSP De-Initialization 
+*        This function frees the hardware resources used in this example:
+*          - Disable the Peripheral's clock
+*          - Revert GPIO to their default state
+* @param hadc: ADC handle pointer
+* @retval None
+*/
+void HAL_ADC_MspDeInit(ADC_HandleTypeDef *hadc){
+    DMA_HandleTypeDef  hdma_adc;
+    
+    if(ADC1 == hadc->Instance){
+        __HAL_RCC_ADC1_CLK_DISABLE();
+        /* De-initialize the ADC1 Channel GPIO pin */
+        //HAL_GPIO_DeInit(GPIOA, GPIO_PIN_15);
+    }
 }
 
 /* USER CODE BEGIN 1 */
