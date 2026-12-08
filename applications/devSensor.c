@@ -157,8 +157,13 @@ static  void rtThreadSensorMonitor(void *parameter){
                     //read module 0x01
                     sensorDebug(pBuf,retLen);
                 }
-            }else{
+            } else if(idx < 4){
                 if(MRTU_OK == stStatusRead(devModbus(0),0x01,0x01,0x10,idx+1,pBuf,&retLen)){	
+                    //read sensor smoke-temperature 0x01~0x0C
+                    sensorDebug(pBuf,retLen);
+                }
+            }else{
+                if(MRTU_OK == stStatusRead(devModbus(0),0x01,0x01,0x12,idx+1,pBuf,&retLen)){	
                     //read sensor smoke-temperature 0x01~0x0C
                     sensorDebug(pBuf,retLen);
                 }
@@ -235,14 +240,16 @@ static void valueGiveWarningSet(void){
         uint8_t idx = 0;
         const uint8_t readRegSize = 4;
         const uint8_t sensorRegSize = 16;
-
+        uint16_t baseAddr;
         sensorDebug(buf,retLen);
         // 读取并更新传感器阈值
         do{
             needSet = RESET;
             for(idx=0; idx<12; ){
+                if(idx < 4) baseAddr = 0x0000u;
+                else baseAddr = 0x1400u;
                 rt_thread_mdelay(300);
-                if(MRTU_OK == MODBUS_HOST_ReadMultReg(devModbus(0),HOLD_REG,0x01,(1+idx)*sensorRegSize,readRegSize,pHoldReg)){
+                if(MRTU_OK == MODBUS_HOST_ReadMultReg(devModbus(0),HOLD_REG,0x01,(1+idx)*sensorRegSize + baseAddr,readRegSize,pHoldReg)){
                     sensorDebug(buf,2*readRegSize);
                     if(pSensorHoleReg->valueGasEarlyWarning!=devSensorContext.valueGasEarlyWarning || pSensorHoleReg->valueGasGiveAlarm!=devSensorContext.valueGasGiveAlarm
                     || pSensorHoleReg->valueSmokeEarlyWarning!=devSensorContext.valueSmokeEarlyWarning || pSensorHoleReg->valueSmokeGiveAlarm!=devSensorContext.valueSmokeGiveAlarm
@@ -256,7 +263,7 @@ static void valueGiveWarningSet(void){
                         pSensorHoleReg->valueTempEarlyWarning = devSensorContext.valueTempEarlyWarning;
                         pSensorHoleReg->valueTempGiveAlarm = devSensorContext.valueTempGiveAlarm;
                         rt_thread_mdelay(300);
-                        MODBUS_HOST_WriteMultReg(devModbus(0),0x01,(1+idx)*sensorRegSize,readRegSize,pHoldReg);
+                        MODBUS_HOST_WriteMultReg(devModbus(0),0x01,(1+idx)*sensorRegSize+baseAddr,readRegSize,pHoldReg);
                     }else{
                         uint16_t setBit = 0x01;
                         if(0x02 == pSensorHoleReg->type){

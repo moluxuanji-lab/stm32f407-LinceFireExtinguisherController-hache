@@ -184,13 +184,13 @@ void checkAlarm(alarm_t alarm,
 
 
 
-/* µ÷ÊÔÇø */
+/* è°ƒè¯•åŒº */
 typedef struct
 {
-    uint8_t log_export_enable;   /* ÈÕÖ¾µ¼³öÊ¹ÄÜ */
-    uint8_t wrp_cmd_cnt;         /* Ğ´±£»¤Ïà¹Ø cmd Ê§°Ü´ÎÊı */
-    uint8_t log_cmd_cnt;         /* ÈÕÖ¾Ïà¹Ø cmd Ê§°Ü´ÎÊı */
-    uint8_t wrp_cmd_locked_flag;      /* Ğ´±£»¤ cmd ÊÇ·ñËøËÀ */
+    uint8_t log_export_enable;   /* æ—¥å¿—å¯¼å‡ºä½¿èƒ½ */
+    uint8_t wrp_cmd_cnt;         /* å†™ä¿æŠ¤ç›¸å…³ cmd å¤±è´¥æ¬¡æ•° */
+    uint8_t log_cmd_cnt;         /* æ—¥å¿—ç›¸å…³ cmd å¤±è´¥æ¬¡æ•° */
+    uint8_t wrp_cmd_locked_flag;      /* å†™ä¿æŠ¤ cmd æ˜¯å¦é”æ­» */
 	uint8_t log_cmd_locked_flag;    
 } security_ctrl_t;
 
@@ -205,16 +205,16 @@ static security_ctrl_t g_sec = {
 
 #define LOG_KEY         "lince-637621"
 #define DOWNLOAD_KEY	LOG_KEY
-#define CMD_MAX_CNT   10 // ÊäÈëÃØÔ¿×î´ó´ÎÊı
+#define CMD_MAX_CNT   10 // è¾“å…¥ç§˜é’¥æœ€å¤§æ¬¡æ•°
 #define TARGET_WRP_SECTORS   (OB_WRP_SECTOR_All )
 //								OB_WRP_SECTOR_1 | \
 //								OB_WRP_SECTOR_2 | \
 //								OB_WRP_SECTOR_3)
 
 /**
- * @brief  ¼ì²é²¢¿ªÆô Flash Ğ´±£»¤£¨ÈçÓĞ±ØÒª£©
- * @note   ½öÔÚÉÏµçÔçÆÚµ÷ÓÃ£¬½ûÖ¹ÔÚ cmd / Ïß³ÌÖĞµ÷ÓÃ
- * @note   STM32F407 WRP¹æÔò£º0=Î´±£»¤£¬1=ÊÜ±£»¤£»ÅäÖÃºó±Ø´¥·¢¸´Î»
+ * @brief  æ£€æŸ¥å¹¶å¼€å¯ Flash å†™ä¿æŠ¤ï¼ˆå¦‚æœ‰å¿…è¦ï¼‰
+ * @note   ä»…åœ¨ä¸Šç”µæ—©æœŸè°ƒç”¨ï¼Œç¦æ­¢åœ¨ cmd / çº¿ç¨‹ä¸­è°ƒç”¨
+ * @note   STM32F407 WRPè§„åˆ™ï¼š0=æœªä¿æŠ¤ï¼Œ1=å—ä¿æŠ¤ï¼›é…ç½®åå¿…è§¦å‘å¤ä½
  */
 void flash_enable_wrp_if_needed(void)
 {
@@ -222,7 +222,7 @@ void flash_enable_wrp_if_needed(void)
 
     HAL_FLASHEx_OBGetConfig(&ob);
 
-    /* Èç¹ûÒÑ¾­±»±£»¤£¬Ö±½Ó·µ»Ø */
+    /* å¦‚æœå·²ç»è¢«ä¿æŠ¤ï¼Œç›´æ¥è¿”å› */
     if ((~ob.WRPSector & TARGET_WRP_SECTORS) == TARGET_WRP_SECTORS)
     {
         return;
@@ -232,7 +232,7 @@ void flash_enable_wrp_if_needed(void)
     HAL_FLASH_OB_Unlock();
 
     ob.OptionType = OPTIONBYTE_WRP;
-    ob.WRPState  = OB_WRPSTATE_ENABLE;     // ¹Ø¼ü
+    ob.WRPState  = OB_WRPSTATE_ENABLE;     // å…³é”®
     ob.Banks     = FLASH_BANK_1;
     ob.WRPSector = TARGET_WRP_SECTORS;
 
@@ -248,31 +248,31 @@ void flash_enable_wrp_if_needed(void)
 
 
 /**
- * @brief  ¼ì²é²¢½â³ı Flash Ğ´±£»¤£¨WRP£©
- * @note   ½öÔÊĞíÔÚÉÏµçÔçÆÚµ÷ÓÃ£¬»á´¥·¢¸´Î»
- * @note   STM32F407 WRP¹æÔò£º0=Î´±£»¤£¬1=ÊÜ±£»¤£»½â³ı±£»¤ĞèÖÃWRPStateÎªDISABLE
+ * @brief  æ£€æŸ¥å¹¶è§£é™¤ Flash å†™ä¿æŠ¤ï¼ˆWRPï¼‰
+ * @note   ä»…å…è®¸åœ¨ä¸Šç”µæ—©æœŸè°ƒç”¨ï¼Œä¼šè§¦å‘å¤ä½
+ * @note   STM32F407 WRPè§„åˆ™ï¼š0=æœªä¿æŠ¤ï¼Œ1=å—ä¿æŠ¤ï¼›è§£é™¤ä¿æŠ¤éœ€ç½®WRPStateä¸ºDISABLE
  */
 void flash_disable_wrp_if_needed(void)
 {
     FLASH_OBProgramInitTypeDef ob = {0};
 
-    /* 1. ¶ÁÈ¡ OB */
+    /* 1. è¯»å– OB */
     HAL_FLASHEx_OBGetConfig(&ob);
 
-    /* Èç¹ûÄ¿±ê sector ÒÑ¾­ÊÇ¡°Î´±£»¤¡±£¬Ö±½Ó·µ»Ø */
+    /* å¦‚æœç›®æ ‡ sector å·²ç»æ˜¯â€œæœªä¿æŠ¤â€ï¼Œç›´æ¥è¿”å› */
     if (ob.WRPSector & TARGET_WRP_SECTORS)
     {
         return;
     }
 
-    /* 2. ½âËø */
+    /* 2. è§£é” */
     HAL_FLASH_Unlock();
     HAL_FLASH_OB_Unlock();
 
-    /* 3. ÅäÖÃ½â³ı WRP */
+    /* 3. é…ç½®è§£é™¤ WRP */
     ob.OptionType = OPTIONBYTE_WRP;
-    ob.WRPState  = OB_WRPSTATE_DISABLE;   // ¹Ø¼ü
-    ob.Banks     = FLASH_BANK_1;           // STM32F407 ±ØĞë
+    ob.WRPState  = OB_WRPSTATE_DISABLE;   // å…³é”®
+    ob.Banks     = FLASH_BANK_1;           // STM32F407 å¿…é¡»
     ob.WRPSector = TARGET_WRP_SECTORS;
 
     if (HAL_FLASHEx_OBProgram(&ob) != HAL_OK)
@@ -287,10 +287,10 @@ void flash_disable_wrp_if_needed(void)
 
 
 
-/* µ÷ÊÔÇø */
+/* è°ƒè¯•åŒº */
 static void cmd_download_close(int argc, char **argv)
 {
-    /* ¿ªÆôĞ´±£»¤ */
+    /* å¼€å¯å†™ä¿æŠ¤ */
     flash_enable_wrp_if_needed();
     rt_kprintf("Download disabled, system will reboot\r\n");
     char log[128] = "";
@@ -298,7 +298,7 @@ static void cmd_download_close(int argc, char **argv)
     devControllerLog(log);
 }
 
-//¿ªÆôÈí¼şÏÂÔØ
+//å¼€å¯è½¯ä»¶ä¸‹è½½
 static void cmd_download_enable(int argc, char **argv)
 {
 	if (argc != 2)
@@ -318,7 +318,7 @@ static void cmd_download_enable(int argc, char **argv)
 	 if (strcmp(argv[1], DOWNLOAD_KEY) == 0 && !g_sec.wrp_cmd_locked_flag)
     {
 
-        /* ¹Ø±ÕĞ´±£»¤£¨±ØÈ»´¥·¢¸´Î»£© */
+        /* å…³é—­å†™ä¿æŠ¤ï¼ˆå¿…ç„¶è§¦å‘å¤ä½ï¼‰ */
         flash_disable_wrp_if_needed();
         rt_kprintf("Download enabled\r\n");
         char log[128] = "";
@@ -348,7 +348,7 @@ static void cmd_download_enable(int argc, char **argv)
     devControllerLog(log);
 }
 
-//¿ªÆôÈÕÖ¾µ¼³ö
+//å¼€å¯æ—¥å¿—å¯¼å‡º
 static void cmd_log_enable(int argc, char **argv)
 {
     if (argc != 2)
@@ -385,7 +385,7 @@ static void cmd_log_enable(int argc, char **argv)
 	}
 }
 
-//¹Ø±ÕÈÕÖ¾µ¼³ö
+//å…³é—­æ—¥å¿—å¯¼å‡º
 static void cmd_log_close(int argc, char **argv)
 {
 	g_sec.log_export_enable = 0;
