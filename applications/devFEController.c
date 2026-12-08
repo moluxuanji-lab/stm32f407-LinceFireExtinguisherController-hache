@@ -23,12 +23,8 @@
 #include "devTRDP.h"
 #include "devTool.h"
 
-#define SOFT_VER    0x0101 
+#define SOFT_VER    0x0100 
 #define GAS_CYLINDER_SUM    2
-
-#define DBG_TAG     "controller"
-#define DBG_LVL     DBG_INFO
-#include <rtdbg.h>
 
 typedef enum{
     feModeManual= 0x00,
@@ -222,7 +218,7 @@ static void feStatusUpdate(void);
 static FlagStatus feGasCylinerSensorGiveAlarm(uint8_t chn);
 static void _dataSend(void);
 
-void devInit(void){
+void devInit(void) {
     rt_memset(&controllerContext,0,sizeof(controllerContext));
     
     devContextInit();
@@ -488,6 +484,8 @@ static void feStatusUpdate(void){
     
     //encode faults
     feFaultEncode();
+    
+    
 }
 
 /* 与灭火气瓶关联的传感器报警状态判断
@@ -743,13 +741,13 @@ static void devTimerIsp(void *parameter){
     }
 }
 
-static void rtThreadUsbMonitor(void *parameter){
+static void rtThreadUsbMonitor(void *parameter) {
     rt_thread_mdelay(5000);
     
     while(1){
         struct statfs buf;
 
-        if(0x00 == statfs("/", &buf) && log_export_is_enabled()){
+        if(0x00 == statfs("/", &buf)){
             char fileName[32];
             static rt_uint32_t idx = 0;
             
@@ -806,8 +804,7 @@ static void rtThreadUsbMonitor(void *parameter){
     }
 }
 
-
-rt_uint32_t buffCheck(void*buf, rt_uint16_t len){
+rt_uint32_t buffCheck(void*buf, rt_uint16_t len) {
     rt_uint16_t idx = 0;
     rt_uint8_t x = 0;
     rt_uint8_t sum = 0;
@@ -825,9 +822,7 @@ rt_uint32_t buffCheck(void*buf, rt_uint16_t len){
     return check;
 }
 
-
-
-static void bkSensorHandler(void* pData){
+static void bkSensorHandler(void* pData) {
     stEvent_t* pStEvent = (stEvent_t *)pData;
     stSearch_t* pStSearch = (stSearch_t *)pData;
     
@@ -835,7 +830,7 @@ static void bkSensorHandler(void* pData){
         if(pStSearch->loop1ModuleSum<0x08 && pStSearch->loop1SensorSum<0x0F){
             controllerContext.stSearch = *pStSearch;
         }
-    }else{
+    } else {
         if(0x02 == pStEvent->type){
             if(0x00<pStEvent->addr1 && 12>=pStEvent->addr1){
                 uint8_t posi = pStEvent->addr1-1;
@@ -868,191 +863,145 @@ static uint16_t __devSsensorMask(uint16_t sensorMask,uint16_t mask){
 /* 上位机TRDP数据解析
 */
 
-static void eNetMulticastRcvPrint(void* pData, uint16_t len) {
-    if (len > 0) {
+static void eNetMulticastRcvPrint(void* pData,uint16_t len){
+    if(len > 0){
         uint16_t idx = 0;
         uint8_t* pTmp = (uint8_t *)pData;
         
-        LOG_D("Multicast receive:");
-        for (idx = 0; idx < len; idx++) {
-            LOG_D(" %02X",*(pTmp + idx));
+        rt_kprintf("Multicast receive:\r\n");
+        for(idx=0; idx<len; idx++){
+            rt_kprintf(" %02X",*(pTmp+idx));
         }
+        rt_kprintf("\r\n");
     }
 }
 
-static void eNetMulticastRcvHandler(void* buff, uint16_t len) {
+static void eNetMulticastRcvHandler(void* buff,uint16_t len){
     dataRcv_t *pRcv = (dataRcv_t *)buff;
+    uint8_t	sur_cancel_KetSta = feCarriageSelRead();
     //data from train controller
-    static struct {
-        uint8_t feActionAll :1;
-        uint8_t feCancel    :1;
-        uint8_t feReset     :1;
-        uint8_t feAutoMode  :1;
-        uint8_t feManualMode:1;
-        uint8_t res         :3;
-    } ccuCmdBak;
-    
-    static struct {
-        uint8_t actionConverter1    :1;
-        uint8_t actionConverter2    :1;
-        uint8_t actionElectical     :1;
-        uint8_t actionBattery       :1;
-        uint8_t res                 :4;
-    } feActionBak;
-    
-    uint32_t keyTemp = 0;
-    uint16_t dataTmp = 0;
-    
-    feDatetimeUpdate((uint8_t *)&(pRcv->datetime), 6);
-    
-    eNetMulticastRcvPrint(buff,len);
-    
-    if(ccuCmdBak.feAutoMode!=pRcv->ccuCmd.feAutoMode){
-        if(0x00==ccuCmdBak.feAutoMode && 0x00!=pRcv->ccuCmd.feAutoMode){
-            controllerContext.feMode = feModeAuto;
-            devControllerLog("feMode change\r\n");
+    if(0x01==0x01){
+        static struct{
+            uint8_t feActionAll :1;
+            uint8_t feCancel    :1;
+            uint8_t feReset     :1;
+            uint8_t feAutoMode  :1;
+            uint8_t feManualMode:1;
+            uint8_t res         :3;
+        }ccuCmdBak;
+        static struct{
+            uint8_t actionConverter1    :1;
+            uint8_t actionConverter2    :1;
+            uint8_t actionElectical     :1;
+            uint8_t actionBattery       :1;
+            uint8_t res                 :4;
+        }feActionBak;
+        uint32_t keyTemp = 0;
+        uint16_t dataTmp = 0;
+        
+        feDatetimeUpdate((uint8_t *)&(pRcv->datetime),6);
+        
+        eNetMulticastRcvPrint(buff,len);
+        
+        if(ccuCmdBak.feAutoMode!=pRcv->ccuCmd.feAutoMode){
+            if(0x00==ccuCmdBak.feAutoMode && 0x00!=pRcv->ccuCmd.feAutoMode){
+                controllerContext.feMode = feModeAuto;
+                devControllerLog("feMode change\r\n");
+            }
+            ccuCmdBak.feAutoMode = pRcv->ccuCmd.feAutoMode;
         }
-        ccuCmdBak.feAutoMode = pRcv->ccuCmd.feAutoMode;
-    }
-    
-    if(ccuCmdBak.feManualMode!=pRcv->ccuCmd.feManualMode){
-        if(0x00==ccuCmdBak.feManualMode && 0x00!=pRcv->ccuCmd.feManualMode){
-            controllerContext.feMode = feModeManual;
-            devControllerLog("feMode change\r\n");
+        
+        if(ccuCmdBak.feManualMode!=pRcv->ccuCmd.feManualMode){
+            if(0x00==ccuCmdBak.feManualMode && 0x00!=pRcv->ccuCmd.feManualMode){
+                controllerContext.feMode = feModeManual;
+                devControllerLog("feMode change\r\n");
+            }
+            ccuCmdBak.feManualMode = pRcv->ccuCmd.feManualMode;
         }
-        ccuCmdBak.feManualMode = pRcv->ccuCmd.feManualMode;
-    }
-    
-    if(ccuCmdBak.feReset!=pRcv->ccuCmd.feReset){
-        if(0x00==ccuCmdBak.feReset && 0x00!=pRcv->ccuCmd.feReset){
-            controllerContext.sysResetButton = SET;
-            devControllerLog("system reset from master\r\n");
+        
+        if(ccuCmdBak.feReset!=pRcv->ccuCmd.feReset){
+            if(0x00==ccuCmdBak.feReset && 0x00!=pRcv->ccuCmd.feReset){
+                controllerContext.sysResetButton = SET;
+                devControllerLog("system reset from master\r\n");
+            }
+            ccuCmdBak.feReset = pRcv->ccuCmd.feReset;
         }
-        ccuCmdBak.feReset = pRcv->ccuCmd.feReset;
-    }
-    
-    if(feActionBak.actionConverter1!=pRcv->feAction.actionConverter1){
-        if(0x00==feActionBak.actionConverter1 && 0x00!=pRcv->feAction.actionConverter1){
-            controllerContext.feMasterCmd[0] = SET;
+        
+        if(feActionBak.actionConverter1!=pRcv->feAction.actionConverter1){
+            if(0x00==feActionBak.actionConverter1 && 0x00!=pRcv->feAction.actionConverter1){
+                controllerContext.feMasterCmd[0] = SET;
+            }
+            feActionBak.actionConverter1 = pRcv->feAction.actionConverter1;
         }
-        feActionBak.actionConverter1 = pRcv->feAction.actionConverter1;
-    }
-    if(feActionBak.actionConverter2!=pRcv->feAction.actionConverter2){
-        if(0x00==feActionBak.actionConverter2 && 0x00!=pRcv->feAction.actionConverter2){
-            controllerContext.feMasterCmd[1] = SET;
+        if(feActionBak.actionConverter2!=pRcv->feAction.actionConverter2){
+            if(0x00==feActionBak.actionConverter2 && 0x00!=pRcv->feAction.actionConverter2){
+                controllerContext.feMasterCmd[1] = SET;
+            }
+            feActionBak.actionConverter2 = pRcv->feAction.actionConverter2;
         }
-        feActionBak.actionConverter2 = pRcv->feAction.actionConverter2;
-    }
-    
-    if(ccuCmdBak.feActionAll!=pRcv->ccuCmd.feActionAll){
-        if(0x00==ccuCmdBak.feActionAll && 0x00!=pRcv->ccuCmd.feActionAll){
-            controllerContext.feMasterCmd[0] = SET;
-            controllerContext.feMasterCmd[1] = SET;
+        
+        if(ccuCmdBak.feActionAll!=pRcv->ccuCmd.feActionAll){
+            if(0x00==ccuCmdBak.feActionAll && 0x00!=pRcv->ccuCmd.feActionAll){
+                controllerContext.feMasterCmd[0] = SET;
+                controllerContext.feMasterCmd[1] = SET;
+            }
+            ccuCmdBak.feActionAll = pRcv->ccuCmd.feActionAll;
         }
-        ccuCmdBak.feActionAll = pRcv->ccuCmd.feActionAll;
-    }
-    
-    if(ccuCmdBak.feCancel!=pRcv->ccuCmd.feCancel){
-        if(0x00==ccuCmdBak.feCancel && 0x00!=pRcv->ccuCmd.feCancel){
-            controllerContext.feCancel[0] = SET;
-            controllerContext.feCancel[1] = SET;
+        
+        if(ccuCmdBak.feCancel!=pRcv->ccuCmd.feCancel){
+            if(0x00==ccuCmdBak.feCancel && 0x00!=pRcv->ccuCmd.feCancel){
+                controllerContext.feCancel[0] = SET;
+                controllerContext.feCancel[1] = SET;
+            }
+            ccuCmdBak.feCancel = pRcv->ccuCmd.feCancel;
         }
-        ccuCmdBak.feCancel = pRcv->ccuCmd.feCancel;
-    }
-    
-    //master cmd start/cancel
-    keyTemp = memoryKeyEncode((uint8_t*)(controllerContext.feMasterCmd), 4);
-    if(keyTemp != controllerContext.keyTrainCtrl){
-        controllerContext.keyTrainCtrl = keyTemp;
-        feMasterCtrlStatus();
-    }
-    
-    /* 上位机屏蔽传感器 数据接收处理
-    */
-    *(uint8_t *)&dataTmp = *(uint8_t *)&(pRcv->sensorLMask);
-    *(1 + (uint8_t *)&dataTmp) = *(uint8_t *)&(pRcv->sensorHMask);
+        
+        //master cmd start/cancel
+        keyTemp = memoryKeyEncode((uint8_t*)(controllerContext.feMasterCmd),4);
+        if(keyTemp != controllerContext.keyTrainCtrl){
+            controllerContext.keyTrainCtrl = keyTemp;
+            feMasterCtrlStatus();
+        }
+        
+        /* 上位机屏蔽传感器 数据接收处理
+        */
+        *(uint8_t *)&dataTmp = *(uint8_t *)&(pRcv->sensorLMask);
+        *(1 + (uint8_t *)&dataTmp) = *(uint8_t *)&(pRcv->sensorHMask);
 //        *(uint8_t *)&dataTmp &= 0x1F;
 //        *(1 + (uint8_t *)&dataTmp) &= 0xFE;
 //        *(uint8_t *)&dataTmp |= (pRcv->sensorLMask.bit5Conv1Senor1)<<7;
 //        *(uint8_t *)&dataTmp |= (pRcv->sensorHMask.bit8Conv2Senor2)<<0;
 //        *(1 + (uint8_t *)&dataTmp) |= (pRcv->sensorLMask.bit6Conv1Senor2)<<5;
 //        *(1 + (uint8_t *)&dataTmp) |= (pRcv->sensorLMask.bit7Conv2Senor1)<<6;
-    
-    controllerContext.sensorMask = __devSsensorMask(controllerContext.sensorMask,dataTmp);
-    devSensorMask(controllerContext.sensorMask);
-    controllerContext.multicastRcvTime = rt_tick_get_millisecond();
+        
+        controllerContext.sensorMask = __devSsensorMask(controllerContext.sensorMask,dataTmp);
+        devSensorMask(controllerContext.sensorMask);
+        controllerContext.multicastRcvTime = rt_tick_get_millisecond();
+    }
 }
 
-//static bool timeNeedUpdate(struct tm timeCur, struct tm timeUpdate){
-//    bool ret = false;
-//    
-//    if (timeUpdate.tm_year > 2000 && timeUpdate.tm_year < 2100
-//        && timeUpdate.tm_mon > 0 && timeUpdate.tm_mon <= 12
-//        && timeUpdate.tm_mday > 0 && timeUpdate.tm_mday <= 31
-//        && timeUpdate.tm_hour < 24 && timeUpdate.tm_min < 60 && timeUpdate.tm_sec < 60) {
-//        
-//        if (timeCur.tm_mday != timeUpdate.tm_mday || 
-//          (timeCur.tm_year+1900) != timeUpdate.tm_year || 
-//           timeCur.tm_hour != timeUpdate.tm_hour || timeCur.tm_min != timeUpdate.tm_min) {
-//            ret = true;
-//        }
-//        if((timeUpdate.tm_sec + 5) < timeCur.tm_sec || (timeCur.tm_sec + 5) < timeUpdate.tm_sec){
-//            ret = true;
-//        }
-
-//    }
-//    
-//    return ret;
-//}
-
-//static void feDatetimeUpdate(uint8_t* datetime, uint8_t len) {
-//    time_t secondsMine = 0;
-//    static rt_uint32_t update10Seconds = 0;
-//    struct tm timeUpdate;
-//    
-//    secondsMine = time(NULL);
-
-//    rt_memset(&timeUpdate, 0, sizeof(timeUpdate));
-//    timeUpdate.tm_year = 2000 + datetime[0];
-//    timeUpdate.tm_mon = datetime[1];
-//    timeUpdate.tm_mday = datetime[2];
-//    timeUpdate.tm_hour = datetime[3];
-//    timeUpdate.tm_min = datetime[4];
-//    timeUpdate.tm_sec = datetime[5];
-//    
-//    if(false != timeNeedUpdate(*localtime(&secondsMine),timeUpdate)){
-//        struct tm *tm_now = localtime(&secondsMine);
-//        rt_uint32_t cur10Senconds = rt_tick_get_millisecond()/1000/10;
-//        if (update10Seconds != cur10Senconds) {
-//            update10Seconds = cur10Senconds;
-//            devRTCSet(timeUpdate.tm_year,timeUpdate.tm_mon,timeUpdate.tm_mday,timeUpdate.tm_hour,timeUpdate.tm_min,timeUpdate.tm_sec);
-//            rt_kprintf("[config time from master %u:%02u:%02u %02u:%02u:%02u]\r\n",
-//                timeUpdate.tm_year,timeUpdate.tm_mon,timeUpdate.tm_mday,timeUpdate.tm_hour,timeUpdate.tm_min,timeUpdate.tm_sec);
-//   
-//        }
-//    }
-//}
-static bool timeNeedUpdate1(time_t timeCur, time_t timeUpdate){
+static bool timeNeedUpdate(struct tm timeCur,struct tm timeUpdate){
     bool ret = false;
-    const uint8_t internalSeconds = 30;
     
-    
-    
-    if((timeCur + internalSeconds) < timeUpdate || (timeUpdate + internalSeconds) < timeCur)
-    {
-        ret = true;
+    if(timeUpdate.tm_year>2000 && timeUpdate.tm_year<2100
+    && timeUpdate.tm_mon>0x00 && timeUpdate.tm_mon<=12
+    && timeUpdate.tm_mday>0x00 && timeUpdate.tm_mday<=31
+    && timeUpdate.tm_hour<24 && timeUpdate.tm_min<60 && timeUpdate.tm_sec<60){
+        if(timeCur.tm_yday!=timeUpdate.tm_yday || timeCur.tm_year!=timeUpdate.tm_year || timeCur.tm_hour!=timeUpdate.tm_hour || timeCur.tm_min!=timeUpdate.tm_min){
+            ret = true;
+        }
+        if((timeUpdate.tm_sec+5)<timeCur.tm_sec || (timeCur.tm_sec+5)<timeUpdate.tm_sec){
+            ret = true;
+        }
     }
     
     return ret;
 }
 
-
 static void feDatetimeUpdate(uint8_t* datetime,uint8_t len){
     time_t secondsMine = 0;
     static rt_uint32_t update10Seconds = 0;
     struct tm timeUpdate;
-    struct tm * p_timeCur;
-    time_t secondsUpdate = 0;
     
     secondsMine = time(NULL);
 
@@ -1064,23 +1013,7 @@ static void feDatetimeUpdate(uint8_t* datetime,uint8_t len){
     timeUpdate.tm_min = datetime[4];
     timeUpdate.tm_sec = datetime[5];
     
-    if (!(timeUpdate.tm_year > 2000 && timeUpdate.tm_year < 2100
-        && timeUpdate.tm_mon > 0 && timeUpdate.tm_mon <= 12
-        && timeUpdate.tm_mday > 0 && timeUpdate.tm_mday <= 31
-        && timeUpdate.tm_hour < 24 && timeUpdate.tm_min < 60 && timeUpdate.tm_sec < 60)) {
-        return;
-    }
-    
-    secondsUpdate = mktime(&timeUpdate);
-    
-    p_timeCur = localtime(&secondsMine);
-    p_timeCur->tm_year += 1900;
-    p_timeCur->tm_mon += 1;
-    
-    secondsMine = mktime(p_timeCur);
-    
-//    if(false != timeNeedUpdate(*localtime(&secondsMine),timeUpdate)){
-    if(false != timeNeedUpdate1(secondsMine, secondsUpdate)){
+    if(false != timeNeedUpdate(*localtime(&secondsMine),timeUpdate)){
         rt_uint32_t cur10Senconds = rt_tick_get_millisecond()/1000/10;
         if(update10Seconds != cur10Senconds){
             update10Seconds = cur10Senconds;
@@ -1090,10 +1023,10 @@ static void feDatetimeUpdate(uint8_t* datetime,uint8_t len){
         }
     }
 }
+
 static void feFaultEncode(void){
     uint8_t idx = 0;
-    uint32_t fault_new = 0;
-    static uint32_t fault_old = 0;
+    
     uint8_t sensorSum = 13;
     uint8_t fault = controllerContext.feFaultCode;
     
@@ -1104,34 +1037,14 @@ static void feFaultEncode(void){
         }
         
         for(idx=0; idx<sensorSum; idx++){
-            if (idx==4 || idx==9 || idx==10 || idx==11 || idx==12)
+            if (idx==4 || idx==9 || idx==10 || idx==11)
                 continue;
             if(RESET != controllerContext.stSensorStatus[idx].status.noResponse){
                 fault |= (0x01<<1);
-//                char log[64] = "";
-//                rt_sprintf(log, "FireExtinguisher Fault Code:0x%d(sensor[%d])\r\n", idx+1,idx+1);
-//                devControllerLog(log);
+                char log[32] = "";
+                rt_sprintf(log, "FireExtinguisher Fault Code:0x%d\r\n", idx);
+                devControllerLog(log);
                 break;
-            }
-        }
-        
-        for(idx=0; idx<sensorSum; idx++){
-            if (idx==4 || idx==9 || idx==10 || idx==11)
-                continue;
-            uint32_t mask = (0x01<<idx);
-            if(RESET != controllerContext.stSensorStatus[idx].status.noResponse){
-                fault_new |= mask;
-            } else {
-                fault_new &= ~mask;
-            }
-            if((fault_old & mask) != (fault_new & mask)){
-                if(fault_new & mask) {
-                    char log[64] = "";
-                    rt_sprintf(log, "FireExtinguisher Fault Code:0x%d(sensor[%d])\r\n", idx+1,idx+1);
-                    devControllerLog(log);
-                }
-                fault_old &= ~mask;
-                fault_old |= (fault_new & mask);
             }
         }
     }
@@ -1140,9 +1053,6 @@ static void feFaultEncode(void){
     for(idx=0; idx<2; idx++){
         if(RESET != controllerContext.feGasCylinder[idx].pressure){
             fault |= (0x01<<3);
-            char log[64] = "";
-            rt_sprintf(log, "FireExtinguisher Fault Code:0x%d(pressure[%d])\r\n", idx+10,idx+1);
-            devControllerLog(log);
             break;
         }
     }
@@ -1150,9 +1060,6 @@ static void feFaultEncode(void){
     for(idx=0; idx<2; idx++){
         if(controllerContext.feGasCylinder[idx].valveRelay != controllerContext.feGasCylinder[idx].valveStatus){
             fault |= (0x01<<4);
-            char log[64] = "";
-            rt_sprintf(log, "FireExtinguisher Fault Code:0x%d(valve[%d])\r\n", idx+10, idx+1);
-            devControllerLog(log);
             break;
         }
     }
@@ -1258,12 +1165,12 @@ static void feSensorStatus(FlagStatus flag){
     }
 }
 
-static void feMasterCtrlStatus(void) {
+static void feMasterCtrlStatus(void){
     char* log = NULL;
     uint8_t size = 32;
     
     log = rt_malloc(size);
-    if (NULL != log) {
+    if(NULL != log){
         rt_memset(log,0,size);
         snprintf(log,size,"trainCtrlSet:0x%04x\r\nmaster cancel:0x%04x",*(uint16_t *)(controllerContext.feMasterCmd),*(uint16_t *)(controllerContext.feCancel));
         rt_kprintf("%s",log);
@@ -1273,7 +1180,7 @@ static void feMasterCtrlStatus(void) {
     }
 }
 
-rt_int8_t devControllerLog(char* log) {
+rt_int8_t devControllerLog(char* log ){
     static rt_uint32_t num = 0;
     rt_int8_t ret = -1;
     char logString[256];
@@ -1295,17 +1202,17 @@ rt_int8_t devControllerLog(char* log) {
             break;
         }
     }
-//    rt_kprintf("log write try times: %u\r\n",idx);
+    rt_kprintf("log write try times: %u\r\n",idx);
     
     return ret;
 }
 
-uint32_t memoryKeyEncode(void* mem, uint16_t len) {
+uint32_t memoryKeyEncode(void* mem,uint16_t len){
     uint32_t key = 0x00;
     uint16_t idx = 0;
     uint8_t* pKey = (uint8_t *)&key; 
     
-    for (idx = 0; idx < len; idx++){
+    for(idx=0; idx<len; idx++){
         *(pKey + idx%4) += *(idx+(uint8_t *)mem);
     }
     

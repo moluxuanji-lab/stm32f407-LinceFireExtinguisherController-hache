@@ -87,6 +87,11 @@ uint8_t cancelKeyRead(void){
     return devDinRead(ioDin07);
 }
 
+uint8_t feCarriageSelRead(void){
+    uint8_t ret = 0;
+    return ret;
+}
+
 FlagStatus feGasCylinderPressureRead(uint8_t chn){
     FlagStatus status = RESET;
     

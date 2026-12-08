@@ -9,6 +9,7 @@ FlagStatus devDinRead(rt_uint8_t chx);
 
 FlagStatus sysResetButtonRead(void);
 FlagStatus feEmergencyButtonRead(void);
+uint8_t feCarriageSelRead(void);
 uint8_t feCarriageRead(void);
 uint8_t sureKeyRead(void);
 uint8_t cancelKeyRead(void);

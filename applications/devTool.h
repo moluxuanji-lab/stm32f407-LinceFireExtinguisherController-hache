@@ -63,6 +63,4 @@ void checkAlarm(alarm_t alarm,
                 uint32_t timeout_1,
                 uint8_t out);
 
-uint8_t log_export_is_enabled(void);
-
 #endif

@@ -1,8 +1,6 @@
 
 #include <rtdevice.h>
 #include <dfs.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #include "devUdis.h"
 static char test_data[120], buffer[120];
@@ -77,7 +75,7 @@ rt_base_t fileOpen(char* fileName){
     rt_base_t ret = -1;
     
     if(NULL != fileName){
-        fileContext.fd = open(fileName, O_WRONLY | O_CREAT | O_TRUNC, 0);
+        fileContext.fd = open(fileName, O_WRONLY | O_CREAT | O_APPEND, 0);
         if (fileContext.fd < 0){
             rt_kprintf("open file for write failed\n");
             ret = -1;

@@ -157,11 +157,11 @@ static  void rtThreadSensorMonitor(void *parameter){
                     //read module 0x01
                     sensorDebug(pBuf,retLen);
                 }
+            }else if(MRTU_OK == stStatusRead(devModbus(0),0x01,0x01,0x10,idx+1,pBuf,&retLen)){	
+                //read sensor smoke-temperature 0x01~0x0C
+                sensorDebug(pBuf,retLen);
             }else{
-                if(MRTU_OK == stStatusRead(devModbus(0),0x01,0x01,0x10,idx+1,pBuf,&retLen)){	
-                    //read sensor smoke-temperature 0x01~0x0C
-                    sensorDebug(pBuf,retLen);
-                }
+                //rt_kprintf("modbusRcv timeout\r\n");
             }
             rt_thread_mdelay(1000);
             
@@ -235,7 +235,7 @@ static void valueGiveWarningSet(void){
         uint8_t idx = 0;
         const uint8_t readRegSize = 4;
         const uint8_t sensorRegSize = 16;
-
+        
         sensorDebug(buf,retLen);
         // 读取并更新传感器阈值
         do{

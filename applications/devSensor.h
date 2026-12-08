@@ -14,7 +14,7 @@ typedef struct{
     uint8_t noResponse:1;
 }sensorStatus_t;
 
-typedef struct{
+typedef struct {
     struct{
         uint8_t subType:1;
         uint8_t loop:1;
@@ -28,7 +28,7 @@ typedef struct{
     uint8_t smoke;
     uint8_t temp;
     uint8_t ppm;
-}stEvent_t;
+} stEvent_t;
 
 typedef struct{
     uint8_t flag;
